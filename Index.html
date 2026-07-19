@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>تحدي الإنجاز</title>
+<style><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>تحدي الإنجاز</title>
+<style>
+  body { font-family: 'Tahoma', sans-serif; background: #0f172a; color: #f1f5f9; padding: 20px; max-width: 480px; margin: auto; }
+  h1 { text-align: center; color: #38bdf8; }
+  .stats { display: flex; justify-content: space-between; background: #1e293b; padding: 15px; border-radius: 12px; margin-bottom: 15px; }
+  .percent { font-size: 28px; font-weight: bold; }
+  .trend-up { color: #22c55e; }
+  .trend-down { color: #ef4444; }
+  .bar-bg { background: #334155; border-radius: 20px; height: 18px; overflow: hidden; margin-bottom: 20px; }
+  .bar-fill { background: linear-gradient(90deg,#38bdf8,#22c55e); height: 100%; transition: 0.4s; }
+  input, button { padding: 10px; border-radius: 8px; border: none; font-size: 15px; }
+  input { width: 65%; background: #1e293b; color: white; }
+  button { background: #38bdf8; color: #0f172a; font-weight: bold; cursor: pointer; }
+  .task { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 10px; border-radius: 10px; margin-bottom: 8px; }
+  .done { text-decoration: line-through; opacity: 0.5; }
+  .missed { border-right: 4px solid #ef4444; }
+  .del { color: #ef4444; cursor: pointer; background: none; }
+</style>
+</head>
+<body>
+<h1>🎮 تحدي الإنجاز</h1>
+
+<div class="stats">
+  <div>النقاط: <span id="xp">0</span> ⭐</div>
+  <div class="percent" id="percent">0%</div>
+  <div id="trend">—</div>
+</div>
+<div class="bar-bg"><div class="bar-fill" id="bar" style="width:0%"></div></div>
+
+<div style="display:flex; gap:8px; margin-bottom:20px;">
+  <input id="taskInput" placeholder="أضف مهمة جديدة...">
+  <button onclick="addTask()">إضافة</button>
+</div>
+
+<div id="taskList"></div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+let lastPercent = parseFloat(localStorage.getItem('lastPercent') || '0');
+
+function save() {
+  localStorage.setItem('tasks', JSON.stringify(tasks));
+  render();
+}
+
+function addTask() {
+  const input = document.getElementById('taskInput');
+  if (!input.value.trim()) return;
+  tasks.push({ text: input.value.trim(), status: 'pending' }); // pending, done, missed
+  input.value = '';
+  save();
+}
+
+function setStatus(i, status) {
+  tasks[i].status = status;
+  save();
+}
+
+function deleteTask(i) {
+  tasks.splice(i, 1);
+  save();
+}
+
+function render() {
+  const list = document.getElementById('taskList');
+  list.innerHTML = '';
+  tasks.forEach((t, i) => {
+    const div = document.createElement('div');
+    div.className = 'task' + (t.status === 'done' ? ' done' : '') + (t.status === 'missed' ? ' missed' : '');
+    div.innerHTML = `
+      <span onclick="setStatus(${i}, 'done')" style="cursor:pointer; flex:1">${t.text}</span>
+      <span>
+        <button class="del" onclick="setStatus(${i}, 'missed')" title="فاتتني">⏭</button>
+        <button class="del" onclick="deleteTask(${i})" title="حذف">🗑</button>
+      </span>`;
+    list.appendChild(div);
+  });
+
+  const total = tasks.length;
+  const done = tasks.filter(t => t.status === 'done').length;
+  const percent = total ? Math.round((done / total) * 100) : 0;
+
+  document.getElementById('percent').textContent = percent + '%';
+  document.getElementById('bar').style.width = percent + '%';
+  document.getElementById('xp').textContent = done * 10;
+
+  const trendEl = document.getElementById('trend');
+  if (percent > lastPercent) {
+    trendEl.innerHTML = `⬆ <span class="trend-up">+${percent - lastPercent}%</span>`;
+  } else if (percent < lastPercent) {
+    trendEl.innerHTML = `⬇ <span class="trend-down">-${lastPercent - percent}%</span>`;
+  } else {
+    trendEl.textContent = '— ثابت';
+  }
+  localStorage.setItem('lastPercent', percent);
+}
+
+render();
+</script>
+</body>
+</html>
+  body { font-family: 'Tahoma', sans-serif; background: #0f172a; color: #f1f5f9; padding: 20px; max-width: 480px; margin: auto; }
+  h1 { text-align: center; color: #38bdf8; }
+  .stats { display: flex; justify-content: space-between; background: #1e293b; padding: 15px; border-radius: 12px; margin-bottom: 15px; }
+  .percent { font-size: 28px; font-weight: bold; }
+  .trend-up { color: #22c55e; }
+  .trend-down { color: #ef4444; }
+  .bar-bg { background: #334155; border-radius: 20px; height: 18px; overflow: hidden; margin-bottom: 20px; }
+  .bar-fill { background: linear-gradient(90deg,#38bdf8,#22c55e); height: 100%; transition: 0.4s; }
+  input, button { padding: 10px; border-radius: 8px; border: none; font-size: 15px; }
+  input { width: 65%; background: #1e293b; color: white; }
+  button { background: #38bdf8; color: #0f172a; font-weight: bold; cursor: pointer; }
+  .task { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 10px; border-radius: 10px; margin-bottom: 8px; }
+  .done { text-decoration: line-through; opacity: 0.5; }
+  .missed { border-right: 4px solid #ef4444; }
+  .del { color: #ef4444; cursor: pointer; background: none; }
+</style>
+</head>
+<body>
+<h1>🎮 تحدي الإنجاز</h1>
+
+<div class="stats">
+  <div>النقاط: <span id="xp">0</span> ⭐</div>
+  <div class="percent" id="percent">0%</div>
+  <div id="trend">—</div>
+</div>
+<div class="bar-bg"><div class="bar-fill" id="bar" style="width:0%"></div></div>
+
+<div style="display:flex; gap:8px; margin-bottom:20px;">
+  <input id="taskInput" placeholder="أضف مهمة جديدة...">
+  <button onclick="addTask()">إضافة</button>
+</div>
+
+<div id="taskList"></div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+let lastPercent = parseFloat(localStorage.getItem('lastPercent') || '0');
+
+function save() {
+  localStorage.setItem('tasks', JSON.stringify(tasks));
+  render();
+}
+
+function addTask() {
+  const input = document.getElementById('taskInput');
+  if (!input.value.trim()) return;
+  tasks.push({ text: input.value.trim(), status: 'pending' }); // pending, done, missed
+  input.value = '';
+  save();
+}
+
+function setStatus(i, status) {
+  tasks[i].status = status;
+  save();
+}
+
+function deleteTask(i) {
+  tasks.splice(i, 1);
+  save();
+}
+
+function render() {
+  const list = document.getElementById('taskList');
+  list.innerHTML = '';
+  tasks.forEach((t, i) => {
+    const div = document.createElement('div');
+    div.className = 'task' + (t.status === 'done' ? ' done' : '') + (t.status === 'missed' ? ' missed' : '');
+    div.innerHTML = `
+      <span onclick="setStatus(${i}, 'done')" style="cursor:pointer; flex:1">${t.text}</span>
+      <span>
+        <button class="del" onclick="setStatus(${i}, 'missed')" title="فاتتني">⏭</button>
+        <button class="del" onclick="deleteTask(${i})" title="حذف">🗑</button>
+      </span>`;
+    list.appendChild(div);
+  });
+
+  const total = tasks.length;
+  const done = tasks.filter(t => t.status === 'done').length;
+  const percent = total ? Math.round((done / total) * 100) : 0;
+
+  document.getElementById('percent').textContent = percent + '%';
+  document.getElementById('bar').style.width = percent + '%';
+  document.getElementById('xp').textContent = done * 10;
+
+  const trendEl = document.getElementById('trend');
+  if (percent > lastPercent) {
+    trendEl.innerHTML = `⬆ <span class="trend-up">+${percent - lastPercent}%</span>`;
+  } else if (percent < lastPercent) {
+    trendEl.innerHTML = `⬇ <span class="trend-down">-${lastPercent - percent}%</span>`;
+  } else {
+    trendEl.textContent = '— ثابت';
+  }
+  localStorage.setItem('lastPercent', percent);
+}
+
+render();
+</script>
+</body>
+</html>
